@@ -1541,7 +1541,7 @@
   <div class="tabs">
     <div class="tab on" data-view="apont"><span class="dot"></span>Apontamento</div>
     <div class="tab" data-view="historico"><span class="dot"></span>Apontamentos Registrados</div>
-    <div class="tab" data-view="vazia"><span aria-hidden="true">💧</span>LAVAGEM DE EMBALAGENS VAZIAS</div>
+    <div class="tab" data-view="vazia"><span aria-hidden="true">📦</span>REGISTRO DE ENTRADA DE EMBALAGENS VAZIAS</div>
     <div class="tab" data-view="rack"><span class="dot"></span>Lavagem de Rack</div>
     <div class="tab" data-view="dash"><span class="dot"></span>Dashboard</div>
     <div class="tab" data-view="cadEmb"><span class="dot"></span>Cadastro de Embalagens</div>
@@ -1919,7 +1919,7 @@
   <div class="view" id="view-vazia">
     <div class="grid">
       <div class="panel" style="align-self:start">
-        <div class="panel-head"><span class="tag" style="background:var(--orange)" aria-hidden="true">💧</span><h2>LAVAGEM DE EMBALAGENS VAZIAS</h2></div>
+        <div class="panel-head"><span class="tag" style="background:var(--orange)" aria-hidden="true">📦</span><h2>REGISTRO DE ENTRADA DE EMBALAGENS VAZIAS</h2></div>
         <form id="form-vazia" autocomplete="off">
           <div id="vazia-edit-banner" class="edit-banner">✎ Editando um registro — altere os campos e salve</div>
 
@@ -1954,7 +1954,7 @@
             <div class="emb-total-bar" id="v-emb-total-bar"></div>
           </div>
 
-          <button type="submit" class="submit" id="v-submit-btn" style="background:var(--orange)">💧 REGISTRAR LAVAGEM DE EMBALAGENS VAZIAS</button>
+          <button type="submit" class="submit" id="v-submit-btn" style="background:var(--orange)">📦 REGISTRAR ENTRADA DE EMBALAGENS VAZIAS</button>
           <button type="button" class="cancel-edit" id="v-cancel-edit" style="display:none">Cancelar edição</button>
           <div class="hint" id="v-hint"></div>
         </form>
@@ -7873,7 +7873,7 @@ document.getElementById("v-cancel-edit").addEventListener("click",()=>{
   vaziaEditingId=null;
   document.getElementById("vazia-edit-banner").classList.remove("on");
   document.getElementById("v-cancel-edit").style.display="none";
-  document.getElementById("v-submit-btn").textContent="💧 REGISTRAR LAVAGEM DE EMBALAGENS VAZIAS";
+  document.getElementById("v-submit-btn").textContent="📦 REGISTRAR ENTRADA DE EMBALAGENS VAZIAS";
   limparCamposVazia();
 });
 
@@ -7926,7 +7926,7 @@ document.getElementById("form-vazia").addEventListener("submit",async e=>{
   vaziaEditingId=null;
   document.getElementById("vazia-edit-banner").classList.remove("on");
   document.getElementById("v-cancel-edit").style.display="none";
-  document.getElementById("v-submit-btn").textContent="💧 REGISTRAR LAVAGEM DE EMBALAGENS VAZIAS";
+  document.getElementById("v-submit-btn").textContent="📦 REGISTRAR ENTRADA DE EMBALAGENS VAZIAS";
   limparCamposVazia();
   if(document.getElementById("view-dash").classList.contains("on"))renderDash();
 });
