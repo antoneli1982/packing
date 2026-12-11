@@ -2286,6 +2286,7 @@
     <div class="stats">
       <div class="stat big-kpi" data-c="ref"><div class="v" id="d-entrada-periodo" style="color:var(--orange)">0</div><div class="k">Embalagens recebidas no período</div><small id="d-entrada-registros">0 registros de entrada</small></div>
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-emb">0</div><div class="k">Embalagens Lavadas</div></div>
+      <div class="stat big-kpi"><div class="v" id="d-diferenca-periodo">0</div><div class="k">Diferença no período</div><small>Recebidas menos lavadas</small></div>
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-qtd">0</div><div class="k">Total de Lavagens</div></div>
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-trab">0h00</div><div class="k">Tempo Total de Máquina Trabalhada</div></div>
       <div class="stat big-kpi" data-c="par"><div class="v" id="d-par">0h00</div><div class="k">Tempo Total de Parada</div></div>
@@ -6535,7 +6536,8 @@ function renderDash(){
   document.getElementById("d-scope").textContent=
     partes.length?("Filtro ativo · "+partes.join(" · ")):"Visão global · todos os apontamentos";
 
-  document.getElementById("d-emb").textContent=lav.reduce((a,r)=>a+r.total,0).toLocaleString("pt-BR");
+  const totalLavado=lav.reduce((soma,r)=>soma+Number(r.total||0),0);
+  document.getElementById("d-emb").textContent=totalLavado.toLocaleString("pt-BR");
   document.getElementById("d-qtd").textContent=lav.filter(r=>!r.cont).length.toLocaleString("pt-BR");
   document.getElementById("d-trab").textContent=fmtMin(lav.reduce((a,r)=>a+mins(r.hi,r.hf),0));
   document.getElementById("d-par").textContent=fmtMin(par.reduce((a,r)=>a+mins(r.hi,r.hf),0));
@@ -6556,6 +6558,7 @@ function renderDash(){
     qtdEntradas++;
   }
   document.getElementById("d-entrada-periodo").textContent=totalRecebido.toLocaleString("pt-BR");
+  document.getElementById("d-diferenca-periodo").textContent=(totalRecebido-totalLavado).toLocaleString("pt-BR");
   document.getElementById("d-entrada-registros").textContent=qtdEntradas.toLocaleString("pt-BR")+
     (qtdEntradas===1?" registro de entrada":" registros de entrada");
   const dVazEl=document.getElementById("d-vaz");
