@@ -1541,7 +1541,7 @@
   <div class="tabs">
     <div class="tab on" data-view="apont"><span class="dot"></span>Apontamento</div>
     <div class="tab" data-view="historico"><span class="dot"></span>Apontamentos Registrados</div>
-    <div class="tab" data-view="vazia"><span aria-hidden="true">📦</span>REGISTRO DE ENTRADA DE EMBALAGENS VAZIAS</div>
+    <div class="tab" data-view="vazia"><span aria-hidden="true">📦</span>REGISTRO PARA ENTRADA DE EMBALAGENS</div>
     <div class="tab" data-view="rack"><span class="dot"></span>Lavagem de Rack</div>
     <div class="tab" data-view="dash"><span class="dot"></span>Dashboard</div>
     <div class="tab" data-view="cadEmb"><span class="dot"></span>Cadastro de Embalagens</div>
@@ -1919,7 +1919,7 @@
   <div class="view" id="view-vazia">
     <div class="grid">
       <div class="panel" style="align-self:start">
-        <div class="panel-head"><span class="tag" style="background:var(--orange)" aria-hidden="true">📦</span><h2>REGISTRO DE ENTRADA DE EMBALAGENS VAZIAS</h2></div>
+        <div class="panel-head"><span class="tag" style="background:var(--orange)" aria-hidden="true">📦</span><h2>REGISTRO PARA ENTRADA DE EMBALAGENS</h2></div>
         <form id="form-vazia" autocomplete="off">
           <div id="vazia-edit-banner" class="edit-banner">✎ Editando um registro — altere os campos e salve</div>
 
@@ -1954,7 +1954,7 @@
             <div class="emb-total-bar" id="v-emb-total-bar"></div>
           </div>
 
-          <button type="submit" class="submit" id="v-submit-btn" style="background:var(--orange)">📦 REGISTRAR ENTRADA DE EMBALAGENS VAZIAS</button>
+          <button type="submit" class="submit" id="v-submit-btn" style="background:var(--orange)">📦 REGISTRAR ENTRADA DE EMBALAGENS</button>
           <button type="button" class="cancel-edit" id="v-cancel-edit" style="display:none">Cancelar edição</button>
           <div class="hint" id="v-hint"></div>
         </form>
@@ -2285,13 +2285,14 @@
     </div>
     <div class="stats">
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-emb">0</div><div class="k">Embalagens Lavadas</div></div>
+      <div class="stat big-kpi" data-c="ref"><div class="v" id="d-entrada-periodo" style="color:var(--orange)">0</div><div class="k">Embalagens recebidas no período</div><small id="d-entrada-registros">0 registros de entrada</small></div>
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-qtd">0</div><div class="k">Total de Lavagens</div></div>
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-trab">0h00</div><div class="k">Tempo Total de Máquina Trabalhada</div></div>
       <div class="stat big-kpi" data-c="par"><div class="v" id="d-par">0h00</div><div class="k">Tempo Total de Parada</div></div>
       <div class="stat big-kpi"><div class="v" id="d-top" style="font-size:13px">—</div><div class="k">Embalagem Mais Lavada</div></div>
       <div class="stat big-kpi" data-c="ref"><div class="v" id="d-ref">0h00</div><div class="k">Refeição Descontada</div></div>
       <div class="stat big-kpi" data-c="lav"><div class="v" id="d-mce" style="color:var(--green)">0,00</div><div class="k">Média Ciclos Extras</div></div>
-      <div class="stat big-kpi" style="--before-bg:var(--orange)" data-c="ref"><div class="v" id="d-vaz" style="color:var(--orange)">0</div><div class="k">Embalagens Vazias Entradas</div></div>
+      <div class="stat big-kpi" style="--before-bg:var(--orange)" data-c="ref"><div class="v" id="d-vaz" style="color:var(--orange)">0</div><div class="k">Embalagens recebidas (acumulado geral)</div></div>
       <div class="stat big-kpi" style="--before-bg:#9a6cf0"><div class="v" id="d-rack-total" style="color:#9a6cf0">0</div><div class="k">Lavagens de Rack</div></div>
       <div class="stat big-kpi" style="--before-bg:var(--red)"><div class="v" id="d-danif" style="color:#ff3b3b">0</div><div class="k">Divisórias Danificadas / Segregadas</div></div>
     </div>
@@ -6539,6 +6540,24 @@ function renderDash(){
   document.getElementById("d-trab").textContent=fmtMin(lav.reduce((a,r)=>a+mins(r.hi,r.hf),0));
   document.getElementById("d-par").textContent=fmtMin(par.reduce((a,r)=>a+mins(r.hi,r.hf),0));
   document.getElementById("d-ref").textContent=fmtMin([...lav,...par].reduce((a,r)=>a+minsRef(r.hi,r.hf),0));
+  let qtdEntradas=0;
+  let totalRecebido=0;
+  for(const r of registrosVazia){
+    if(ftSet.size && !ftSet.has(String(r.turno)))continue;
+    if(!noPeriodo({data:r.data,hi:r.hora||r.hi},jan))continue;
+    if(fmSet.size){
+      const itens=r.itens&&r.itens.length?r.itens:[r];
+      const selecionados=itens.filter(it=>fmSet.has(it.emb));
+      if(!selecionados.length)continue;
+      totalRecebido+=selecionados.reduce((soma,it)=>soma+Number(it.total||0),0);
+    }else{
+      totalRecebido+=Number(r.total||0);
+    }
+    qtdEntradas++;
+  }
+  document.getElementById("d-entrada-periodo").textContent=totalRecebido.toLocaleString("pt-BR");
+  document.getElementById("d-entrada-registros").textContent=qtdEntradas.toLocaleString("pt-BR")+
+    (qtdEntradas===1?" registro de entrada":" registros de entrada");
   const dVazEl=document.getElementById("d-vaz");
   if(dVazEl)dVazEl.textContent=registrosVazia.reduce((a,r)=>a+(r.total||0),0).toLocaleString("pt-BR");
 
@@ -7873,7 +7892,7 @@ document.getElementById("v-cancel-edit").addEventListener("click",()=>{
   vaziaEditingId=null;
   document.getElementById("vazia-edit-banner").classList.remove("on");
   document.getElementById("v-cancel-edit").style.display="none";
-  document.getElementById("v-submit-btn").textContent="📦 REGISTRAR ENTRADA DE EMBALAGENS VAZIAS";
+  document.getElementById("v-submit-btn").textContent="📦 REGISTRAR ENTRADA DE EMBALAGENS";
   limparCamposVazia();
 });
 
@@ -7926,7 +7945,7 @@ document.getElementById("form-vazia").addEventListener("submit",async e=>{
   vaziaEditingId=null;
   document.getElementById("vazia-edit-banner").classList.remove("on");
   document.getElementById("v-cancel-edit").style.display="none";
-  document.getElementById("v-submit-btn").textContent="📦 REGISTRAR ENTRADA DE EMBALAGENS VAZIAS";
+  document.getElementById("v-submit-btn").textContent="📦 REGISTRAR ENTRADA DE EMBALAGENS";
   limparCamposVazia();
   if(document.getElementById("view-dash").classList.contains("on"))renderDash();
 });
