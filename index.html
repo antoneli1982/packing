@@ -6536,7 +6536,11 @@ function renderDash(){
   document.getElementById("d-scope").textContent=
     partes.length?("Filtro ativo · "+partes.join(" · ")):"Visão global · todos os apontamentos";
 
-  const totalLavado=lav.reduce((soma,r)=>soma+Number(r.total||0),0);
+  const totalLavado=lav.reduce((soma,r)=>{
+    if(!fmSet.size)return soma+Number(r.total||0);
+    const itens=r.itens&&r.itens.length?r.itens:[r];
+    return itens.reduce((total,it)=>total+(fmSet.has(it.emb)?Number(it.total||0):0),soma);
+  },0);
   document.getElementById("d-emb").textContent=totalLavado.toLocaleString("pt-BR");
   document.getElementById("d-qtd").textContent=lav.filter(r=>!r.cont).length.toLocaleString("pt-BR");
   document.getElementById("d-trab").textContent=fmtMin(lav.reduce((a,r)=>a+mins(r.hi,r.hf),0));
